@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soporte de TI - Creación de Ticket</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: hsl(224, 30%, 7%);
+            --card-bg: hsla(224, 30%, 11%, 0.75);
+            --border-color: hsla(0, 85%, 60%, 0.15); /* Elegante borde rojo de emergencia */
+            --text-main: hsl(0, 0%, 95%);
+            --text-muted: hsl(224, 12%, 65%);
+            --accent-purple: hsl(354, 90%, 55%); /* Rojo 911 de emergencia */
+            
+            /* Urgencia HSL */
+            --urgency-baja: hsl(184, 90%, 55%);
+            --urgency-media: hsl(48, 95%, 60%);
+            --urgency-alta: hsl(24, 95%, 60%);
+            --urgency-critica: hsl(354, 90%, 60%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            /* Rejilla técnica + auras de baliza de emergencia 911 animadas */
+            background-image: 
+                radial-gradient(circle at 15% 15%, hsla(354, 90%, 55%, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, hsla(217, 90%, 55%, 0.1) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: auto, auto, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            animation: beacon-rotate 20s ease-in-out infinite alternate;
+        }
+
+        /* Animación suave de luces de baliza 911 en el fondo */
+        @keyframes beacon-rotate {
+            0% {
+                background-image: 
+                    radial-gradient(circle at 15% 15%, hsla(354, 90%, 55%, 0.15) 0%, transparent 45%),
+                    radial-gradient(circle at 85% 85%, hsla(217, 90%, 55%, 0.08) 0%, transparent 45%),
+                    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            }
+            50% {
+                background-image: 
+                    radial-gradient(circle at 85% 20%, hsla(354, 90%, 55%, 0.08) 0%, transparent 45%),
+                    radial-gradient(circle at 20% 80%, hsla(217, 90%, 55%, 0.15) 0%, transparent 45%),
+                    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            }
+            100% {
+                background-image: 
+                    radial-gradient(circle at 50% 50%, hsla(354, 90%, 55%, 0.12) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 15%, hsla(217, 90%, 55%, 0.12) 0%, transparent 40%),
+                    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 580px;
+            perspective: 1000px;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: cardSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cardSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) rotateX(-5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header .badge {
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--accent-purple);
+            color: hsl(265, 95%, 75%);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 2.2rem;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 40%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Selector de Urgencia */
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .priority-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .priority-card span {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .priority-card .emoji {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        /* Baja */
+        .priority-card[data-priority="Baja"]:hover, 
+        .priority-card[data-priority="Baja"].active {
+            border-color: var(--urgency-baja);
+            background: hsla(184, 90%, 55%, 0.1);
+            box-shadow: 0 0 15px hsla(184, 90%, 55%, 0.25);
+            color: var(--urgency-baja);
+        }
+
+        /* Media */
+        .priority-card[data-priority="Media"]:hover, 
+        .priority-card[data-priority="Media"].active {
+            border-color: var(--urgency-media);
+            background: hsla(48, 95%, 60%, 0.1);
+            box-shadow: 0 0 15px hsla(48, 95%, 60%, 0.25);
+            color: var(--urgency-media);
+        }
+
+        /* Alta */
+        .priority-card[data-priority="Alta"]:hover, 
+        .priority-card[data-priority="Alta"].active {
+            border-color: var(--urgency-alta);
+            background: hsla(24, 95%, 60%, 0.1);
+            box-shadow: 0 0 15px hsla(24, 95%, 60%, 0.25);
+            color: var(--urgency-alta);
+        }
+
+        /* Critica */
+        .priority-card[data-priority="Crítica"]:hover, 
+        .priority-card[data-priority="Crítica"].active {
+            border-color: var(--urgency-critica);
+            background: hsla(354, 90%, 60%, 0.15);
+            box-shadow: 0 0 20px hsla(354, 90%, 60%, 0.35);
+            color: var(--urgency-critica);
+            animation: critical-pulse 1.5s infinite;
+        }
+
+        @keyframes critical-pulse {
+            0%, 100% { box-shadow: 0 0 10px hsla(354, 90%, 60%, 0.25); }
+            50% { box-shadow: 0 0 25px hsla(354, 90%, 60%, 0.5); }
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, hsl(280, 85%, 50%) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.25);
+            margin-top: 30px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(168, 85, 247, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .submit-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Notificaciones flotantes */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 400px;
+            width: calc(100% - 60px);
+        }
+
+        .toast {
+            background: rgba(20, 25, 35, 0.95);
+            border-left: 5px solid var(--accent-purple);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .toast.success { border-left-color: hsl(142, 70%, 50%); }
+        .toast.error { border-left-color: var(--urgency-critica); }
+
+        .toast-icon { font-size: 1.4rem; }
+        .toast-content h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 3px; }
+        .toast-content p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+        @keyframes toastSlideIn {
+            0% { opacity: 0; transform: translateX(50px) scale(0.9); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .toast.fade-out {
+            animation: toastSlideOut 0.3s ease forwards;
+        }
+
+        @keyframes toastSlideOut {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100px); }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card { padding: 24px; }
+            h1 { font-size: 1.8rem; }
+            .priority-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="glass-card">
+            <div class="header">
+                <span class="badge" style="background: rgba(239, 68, 68, 0.15); border-color: var(--accent-purple); color: hsl(0, 95%, 75%); box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);">
+                    <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    CENTRO DE DESPACHO 911 - IT EMERGENCY
+                </span>
+                <h1 style="background: linear-gradient(135deg, #fff 40%, hsl(0, 95%, 80%) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SOPORTE 911</h1>
+                <p>Mesa de Control y Respuesta Inmediata a Incidencias Críticas de TI</p>
+            </div>
+
+            <form id="ticket-form">
+                <div class="form-group">
+                    <label for="user_requesting">Usuario Solicitante</label>
+                    <input type="text" id="user_requesting" placeholder="Tu nombre, puesto o departamento..." required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="problem_type">Tipo de Problema</label>
+                    <select id="problem_type" required>
+                        <option value="" disabled selected>Selecciona un tipo de problema...</option>
+                        <option value="3cx">3cx</option>
+                        <option value="Contraseñas y Usuarios">Contraseñas y Usuarios</option>
+                        <option value="Computadoras e Impresoras">Computadoras e Impresoras</option>
+                        <option value="Internet">Internet</option>
+                        <option value="Offimatica">Offimatica</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="problem_description">Descripción del Problema</label>
+                    <textarea id="problem_description" placeholder="Describe detalladamente lo que ocurre (ej. la impresora no enciende, código de error, etc.)..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Urgencia / Prioridad</label>
+                    <div class="priority-grid">
+                        <div class="priority-card" data-priority="Baja">
+                            <div class="emoji">🟢</div>
+                            <span>Baja</span>
+                        </div>
+                        <div class="priority-card" data-priority="Media">
+                            <div class="emoji">🟡</div>
+                            <span>Media</span>
+                        </div>
+                        <div class="priority-card" data-priority="Alta">
+                            <div class="emoji">🟠</div>
+                            <span>Alta</span>
+                        </div>
+                        <div class="priority-card active" data-priority="Crítica">
+                            <div class="emoji">🚨</div>
+                            <span>Crítica</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="urgency" value="Crítica">
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                    </svg>
+                    Enviar Reporte Técnico
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        const priorityCards = document.querySelectorAll('.priority-card');
+        const priorityInput = document.getElementById('urgency');
+
+        priorityCards.forEach(card => {
+            card.addEventListener('click', () => {
+                priorityCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                priorityInput.value = card.dataset.priority;
+            });
+        });
+
+        const form = document.getElementById('ticket-form');
+        const toastContainer = document.getElementById('toast-container');
+
+        function showToast(title, message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? '✅' : '⚠️';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                toast.addEventListener('animationend', () => {
+                    toast.remove();
+                });
+            }, 5000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = form.querySelector('.submit-btn');
+            const originalContent = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Enviando Ticket...';
+            
+            const payload = {
+                user_requesting: document.getElementById('user_requesting').value,
+                problem_type: document.getElementById('problem_type').value,
+                problem_description: document.getElementById('problem_description').value,
+                urgency: priorityInput.value
+            };
+
+            try {
+                const response = await fetch('/api/tickets', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showToast(
+                        '¡Ticket Creado!',
+                        'La mesa de soporte de TI ha recibido tu caso. Se ha activado la notificación sonora.'
+                    );
+                    form.reset();
+                    priorityCards.forEach(c => c.classList.remove('active'));
+                    document.querySelector('.priority-card[data-priority="Crítica"]').classList.add('active');
+                    priorityInput.value = 'Crítica';
+                } else {
+                    const data = await response.json();
+                    showToast(
+                        'Error en el Servidor',
+                        data.detail || 'Ocurrió un error al enviar el ticket.',
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showToast(
+                    'Error de Conexión',
+                    'No se pudo conectar con el servidor de TI. Verifica la conexión a la LAN.',
+                    'error'
+                );
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalContent;
+            }
+        });
+    </script>
+</body>
+</html>

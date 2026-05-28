@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consola de Soporte de TI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: hsl(224, 30%, 5%);
+            --card-bg: hsla(224, 30%, 9%, 0.8);
+            --border-color: hsla(0, 85%, 60%, 0.15); /* Tinte de borde de emergencia */
+            
+            --text-main: hsl(0, 0%, 95%);
+            --text-muted: hsl(224, 12%, 65%);
+            --accent-purple: hsl(354, 90%, 55%); /* Rojo 911 */
+            
+            /* Urgencia HSL */
+            --urgency-baja: hsl(184, 90%, 55%);
+            --urgency-media: hsl(48, 95%, 60%);
+            --urgency-alta: hsl(24, 95%, 60%);
+            --urgency-critica: hsl(354, 90%, 60%);
+            
+            /* Estados */
+            --status-pendiente: hsl(35, 95%, 55%);
+            --status-proceso: hsl(210, 95%, 55%);
+            --status-resuelto: hsl(142, 70%, 50%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            /* Fondo tecnológico con rejilla táctica + auras 911 rojas y azules de central de emergencias */
+            background-image: 
+                radial-gradient(circle at 10% 20%, hsla(354, 90%, 55%, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, hsla(217, 90%, 55%, 0.1) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+            background-size: auto, auto, 50px 50px, 50px 50px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            animation: beacon-rotate-admin 25s ease-in-out infinite alternate;
+        }
+
+        @keyframes beacon-rotate-admin {
+            0% {
+                background-image: 
+                    radial-gradient(circle at 10% 20%, hsla(354, 90%, 55%, 0.15) 0%, transparent 45%),
+                    radial-gradient(circle at 90% 80%, hsla(217, 90%, 55%, 0.08) 0%, transparent 45%),
+                    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+            }
+            50% {
+                background-image: 
+                    radial-gradient(circle at 85% 15%, hsla(354, 90%, 55%, 0.08) 0%, transparent 45%),
+                    radial-gradient(circle at 15% 85%, hsla(217, 90%, 55%, 0.15) 0%, transparent 45%),
+                    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+            }
+            100% {
+                background-image: 
+                    radial-gradient(circle at 50% 50%, hsla(354, 90%, 55%, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 90% 10%, hsla(217, 90%, 55%, 0.12) 0%, transparent 40%),
+                    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+            }
+        }
+
+        .top-bar {
+            background: rgba(13, 18, 28, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .pulse-logo {
+            width: 35px;
+            height: 35px;
+            background: var(--accent-purple);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+            animation: pulse-glow 2.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(168, 85, 247, 0.4); }
+            50% { transform: scale(1.06); box-shadow: 0 0 25px rgba(168, 85, 247, 0.7); }
+        }
+
+        .title-group h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+        }
+
+        .title-group p {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            margin-bottom: 2px;
+        }
+
+        .stat-card .value {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .connection-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.green {
+            background-color: hsl(142, 70%, 50%);
+            box-shadow: 0 0 10px hsl(142, 70%, 50%);
+            animation: dot-pulse 1.8s infinite;
+        }
+
+        .status-dot.red {
+            background-color: var(--urgency-critica);
+            box-shadow: 0 0 10px var(--urgency-critica);
+        }
+
+        @keyframes dot-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Tablero */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 30px 40px;
+            flex: 1;
+            align-items: start;
+        }
+
+        .column {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 160px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        /* MEJORA VISUAL: Se disminuyó el tamaño de la línea de estado de 4px a 1.5px (más delgada y elegante) */
+        .column.col-pendiente { border-top: 1.5px solid var(--status-pendiente); }
+        .column.col-proceso { border-top: 1.5px solid var(--status-proceso); }
+        .column.col-resuelto { border-top: 1.5px solid var(--status-resuelto); }
+
+        .column-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .column-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .column-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .column-count {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Botón de Archivar Todo en la columna de Resueltos */
+        .archive-bulk-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .archive-bulk-btn:hover {
+            background: hsla(142, 70%, 50%, 0.1);
+            border-color: var(--status-resuelto);
+            color: var(--status-resuelto);
+            transform: translateY(-1px);
+        }
+
+        .archive-bulk-btn:active {
+            transform: translateY(0);
+        }
+
+        .column-list {
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+            min-height: 200px;
+        }
+
+        /* Cartas de Tickets */
+        .ticket-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: cardFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes cardFadeIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .ticket-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .ticket-id {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: hsl(265, 95%, 75%);
+        }
+
+        .ticket-type {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .priority-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .priority-badge.baja { background: rgba(77, 255, 255, 0.1); border: 1.2px solid var(--urgency-baja); color: var(--urgency-baja); }
+        .priority-badge.media { background: rgba(255, 219, 77, 0.1); border: 1.2px solid var(--urgency-media); color: var(--urgency-media); }
+        .priority-badge.alta { background: rgba(255, 148, 77, 0.1); border: 1.2px solid var(--urgency-alta); color: var(--urgency-alta); }
+        .priority-badge.crítica { 
+            background: rgba(255, 77, 77, 0.15); 
+            border: 1.2px solid var(--urgency-critica); 
+            color: var(--urgency-critica); 
+            box-shadow: 0 0 8px rgba(255, 77, 77, 0.3);
+            animation: badge-ping 1.5s infinite;
+        }
+
+        @keyframes badge-ping {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .ticket-user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: hsl(224, 10%, 80%);
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        /* MEJORA VISUAL: Se redujo el grosor de la línea lateral del ticket (border-left) de 2px a 1px para mayor sofisticación y elegancia */
+        .ticket-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            padding-left: 10px;
+        }
+
+        /* Efecto de línea sutil si el ticket es Crítico/Pendiente para destacarlo muy elegantemente */
+        .ticket-card[data-urgency="Crítica"] .ticket-desc {
+            border-left: 1px solid var(--urgency-critica);
+        }
+
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ticket-time {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover { transform: scale(1.03); }
+        .col-pendiente .action-btn:hover { border-color: var(--status-proceso); background: hsla(210, 95%, 55%, 0.15); color: var(--status-proceso); }
+        .col-proceso .action-btn:hover { border-color: var(--status-resuelto); background: hsla(142, 70%, 50%, 0.15); color: var(--status-resuelto); }
+        
+        .col-resuelto .completed-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--status-resuelto);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Overlay de Activación */
+        .activation-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(8, 12, 20, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+
+        .activation-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px 50px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .activation-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 40%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .activation-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .activate-btn {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, hsl(280, 85%, 50%) 100%);
+            border: none;
+            color: white;
+            padding: 16px 32px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.35);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .activate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(168, 85, 247, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .ambient-flash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1500;
+            border: 0px solid var(--accent-purple);
+            transition: border-width 0.1s ease;
+        }
+
+        .ambient-flash.flash {
+            border-width: 3px;
+            border-color: transparent;
+            animation: flash-purple 0.8s ease-in-out 3;
+        }
+
+        @keyframes flash-purple {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: rgba(168, 85, 247, 0.4); }
+        }
+
+        .admin-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--accent-purple);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 15px 25px;
+            color: #fff;
+            box-shadow: 0 15px 35px rgba(168, 85, 247, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1600;
+            animation: adminToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes adminToastIn {
+            0% { opacity: 0; transform: translateY(-20px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .admin-toast.fade-out {
+            animation: adminToastOut 0.3s ease forwards;
+        }
+
+        @keyframes adminToastOut {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-30px); }
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 50px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+
+        @media (max-width: 1024px) {
+            .dashboard-layout { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+            .column { max-height: 500px; }
+            .top-bar { padding: 15px 20px; flex-direction: column; gap: 15px; align-items: stretch; }
+            .stats-container { justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla Inicial de Activación -->
+    <div class="activation-overlay" id="activation-overlay">
+        <div class="activation-card">
+            <h2>CENTRAL DE EMERGENCIAS 911 IT</h2>
+            <p>Para recibir alertas sonoras de prioridad crítica y monitorear incidencias en tiempo real con efecto de baliza visual, inicializa la consola táctica de despacho.</p>
+            <div class="form-group" style="text-align: left; margin: 25px 0 30px 0; width: 100%;">
+                <label for="operator-select" style="display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 1px;">Seleccionar Operador / Técnico:</label>
+                <select id="operator-select" required style="width: 100%; background: rgba(0, 0, 0, 0.4); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 14px 16px; color: var(--text-main); font-family: inherit; font-size: 0.95rem; outline: none; transition: all 0.3s ease; cursor: pointer;">
+                    <option value="" disabled selected>Cargando operadores...</option>
+                </select>
+            </div>
+            <button class="activate-btn" id="activate-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                Inicializar Central 911 IT
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Gestión de Operadores -->
+    <div class="activation-overlay" id="user-modal-overlay" style="display: none; z-index: 2500;">
+        <div class="activation-card" style="width: 100%; max-width: 600px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                <h2 style="font-size: 1.5rem; margin: 0; background: linear-gradient(135deg, #fff 40%, hsl(0, 95%, 80%) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">GESTIONAR OPERADORES</h2>
+                <button id="close-user-modal-btn" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            
+            <!-- Formulario de Creación -->
+            <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: left;">
+                <h3 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); text-transform: uppercase;">Agregar Nuevo Operador</h3>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="new-operator-name" placeholder="Nombre completo del operador..." style="flex: 1; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; color: var(--text-main); font-family: inherit; font-size: 0.9rem; outline: none;">
+                    <button id="save-new-operator-btn" class="activate-btn" style="padding: 10px 20px; font-size: 0.85rem; margin: 0; box-shadow: none; border-radius: 8px;">Guardar</button>
+                </div>
+            </div>
+            
+            <!-- Listado de Operadores -->
+            <div style="flex: 1; overflow-y: auto; text-align: left; margin-bottom: 15px; padding-right: 5px;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1.5px solid var(--border-color); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">
+                            <th style="padding: 8px 12px; text-align: left;">Operador</th>
+                            <th style="padding: 8px 12px; text-align: center; width: 100px;">Estado</th>
+                            <th style="padding: 8px 12px; text-align: right; width: 180px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="operators-table-body">
+                        <!-- Se poblará dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Tickets Archivados -->
+    <div class="activation-overlay" id="archived-tickets-modal-overlay" style="display: none; z-index: 2500;">
+        <div class="activation-card" style="width: 100%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                <h2 style="font-size: 1.5rem; margin: 0; background: linear-gradient(135deg, #fff 40%, hsl(0, 95%, 80%) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">TICKETS ARCHIVADOS</h2>
+                <button id="close-archived-modal-btn" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            
+            <!-- Listado de Tickets Archivados -->
+            <div style="flex: 1; overflow-y: auto; text-align: left; margin-bottom: 15px; padding-right: 5px; width: 100%;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1.5px solid var(--border-color); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">
+                            <th style="padding: 8px 12px; text-align: left; width: 70px;">ID</th>
+                            <th style="padding: 8px 12px; text-align: left; width: 100px;">Usuario</th>
+                            <th style="padding: 8px 12px; text-align: left; width: 110px;">Categoría</th>
+                            <th style="padding: 8px 12px; text-align: left;">Descripción</th>
+                            <th style="padding: 8px 12px; text-align: center; width: 80px;">Urgencia</th>
+                            <th style="padding: 8px 12px; text-align: left; width: 130px;">Técnico</th>
+                            <th style="padding: 8px 12px; text-align: right; width: 100px;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archived-tickets-table-body">
+                        <!-- Se poblará dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="ambient-flash" id="ambient-flash"></div>
+
+    <!-- Barra Superior -->
+    <div class="top-bar">
+        <div class="logo-section">
+            <div class="pulse-logo" style="background: var(--accent-purple); box-shadow: 0 0 15px rgba(255, 77, 77, 0.6);">🚨</div>
+            <div class="title-group">
+                <h1 style="background: linear-gradient(135deg, #fff 40%, hsl(0, 95%, 80%) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CONSOLA TÁCTICA 911 IT</h1>
+                <p>Centro de Despacho y Monitoreo de Incidentes Críticos</p>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div id="current-operator" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); padding-right: 15px; border-right: 1px solid var(--border-color); margin-right: 5px; display: none; align-items: center; gap: 8px;">
+                OPERADOR: <span id="operator-name-display" style="color: var(--accent-purple); margin-right: 6px;">NINGUNO</span>
+                <button id="logout-operator-btn" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgb(239, 68, 68); border-radius: 6px; padding: 4px 8px; color: rgb(239, 68, 68); font-size: 0.68rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Cerrar Sesión</button>
+            </div>
+            <button class="action-btn" id="manage-users-btn" style="border-color: var(--border-color); display: flex; align-items: center; gap: 6px; font-size: 0.78rem;">
+                👥 Gestionar Operadores
+            </button>
+            <button class="action-btn" id="view-archived-btn" style="border-color: var(--border-color); display: flex; align-items: center; gap: 6px; font-size: 0.78rem;">
+                📂 Ver Archivados
+            </button>
+            <div class="stat-card">
+                <span class="label">Pendientes</span>
+                <span class="value" id="stat-pendiente" style="color: var(--status-pendiente);">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="label">En Proceso</span>
+                <span class="value" id="stat-proceso" style="color: var(--status-proceso);">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="label">Resueltos</span>
+                <span class="value" id="stat-resuelto" style="color: var(--status-resuelto);">0</span>
+            </div>
+            
+            <div class="connection-badge" id="connection-status">
+                <span class="status-dot red"></span> DESCONECTADO
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablero de Incidentes -->
+    <div class="dashboard-layout">
+        
+        <!-- PENDIENTES -->
+        <div class="column col-pendiente">
+            <div class="column-header">
+                <div class="column-title-group">
+                    <span class="status-dot" style="background-color: var(--status-pendiente);"></span>
+                    <span class="column-title">Pendientes</span>
+                </div>
+                <span class="column-count" id="count-pendiente">0</span>
+            </div>
+            <div class="column-list" id="list-pendiente"></div>
+        </div>
+
+        <!-- EN PROCESO -->
+        <div class="column col-proceso">
+            <div class="column-header">
+                <div class="column-title-group">
+                    <span class="status-dot animate-pulse" style="background-color: var(--status-proceso);"></span>
+                    <span class="column-title">En Proceso</span>
+                </div>
+                <span class="column-count" id="count-proceso">0</span>
+            </div>
+            <div class="column-list" id="list-proceso"></div>
+        </div>
+
+        <!-- RESUELTOS (Con Botón de Archivo Rápido para Limpieza) -->
+        <div class="column col-resuelto">
+            <div class="column-header">
+                <div class="column-title-group">
+                    <span class="status-dot" style="background-color: var(--status-resuelto);"></span>
+                    <span class="column-title">Resueltos</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button class="archive-bulk-btn" onclick="archiveAllResolved()" title="Archivar todos los resueltos para limpiar la pantalla">
+                        📦 Archivar Todo
+                    </button>
+                    <span class="column-count" id="count-resuelto">0</span>
+                </div>
+            </div>
+            <div class="column-list" id="list-resuelto"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let audioContextInitialized = false;
+        let ticketsData = [];
+
+        // Cargar operadores activos en el dropdown al iniciar
+        async function loadOperators() {
+            try {
+                const response = await fetch('/api/users/active');
+                if (response.ok) {
+                    const operators = await response.json();
+                    const select = document.getElementById('operator-select');
+                    select.innerHTML = '<option value="" disabled selected>Selecciona un operador...</option>';
+                    operators.forEach(op => {
+                        const opt = document.createElement('option');
+                        opt.value = op.name;
+                        opt.textContent = op.name;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error("Error al cargar operadores:", err);
+            }
+        }
+        
+        loadOperators();
+
+        document.getElementById('activate-btn').addEventListener('click', () => {
+            const select = document.getElementById('operator-select');
+            if (!select.value) {
+                alert("Por favor, selecciona un operador antes de inicializar.");
+                return;
+            }
+            
+            const operatorName = select.value;
+            localStorage.setItem('operatorName', operatorName);
+            document.getElementById('operator-name-display').textContent = operatorName.toUpperCase();
+            document.getElementById('current-operator').style.display = 'block';
+
+            try {
+                window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Chime armónico de inicio
+                const osc = window.audioCtx.createOscillator();
+                const gainNode = window.audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, window.audioCtx.currentTime); // C5
+                gainNode.gain.setValueAtTime(0.04, window.audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.4);
+                osc.connect(gainNode);
+                gainNode.connect(window.audioCtx.destination);
+                osc.start();
+                osc.stop(window.audioCtx.currentTime + 0.4);
+                
+                audioContextInitialized = true;
+            } catch (e) {
+                console.error("Audio Context fallido:", e);
+            }
+
+            const overlay = document.getElementById('activation-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => { overlay.style.display = 'none'; }, 500);
+
+            loadInitialTickets();
+            connectWS();
+        });
+
+        // Lógica de Gestión de Operadores (CRUD en Modal)
+        const userModalOverlay = document.getElementById('user-modal-overlay');
+        const manageUsersBtn = document.getElementById('manage-users-btn');
+        const closeUserModalBtn = document.getElementById('close-user-modal-btn');
+        const saveNewOperatorBtn = document.getElementById('save-new-operator-btn');
+        const newOperatorNameInput = document.getElementById('new-operator-name');
+        const operatorsTableBody = document.getElementById('operators-table-body');
+
+        // Abrir Modal
+        manageUsersBtn.addEventListener('click', async () => {
+            userModalOverlay.style.display = 'flex';
+            await loadOperatorsList();
+        });
+
+        // Cerrar Modal
+        closeUserModalBtn.addEventListener('click', () => {
+            userModalOverlay.style.display = 'none';
+            loadOperators(); // Recargar el select por si se hicieron cambios
+        });
+
+        // Cargar Lista completa de Operadores
+        async function loadOperatorsList() {
+            try {
+                const response = await fetch('/api/users');
+                if (response.ok) {
+                    const operators = await response.json();
+                    operatorsTableBody.innerHTML = '';
+                    
+                    operators.forEach(op => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                        tr.style.fontSize = '0.9rem';
+                        
+                        const statusBadge = op.status === 'Activo' 
+                            ? `<span style="font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 50px; background: rgba(74, 222, 128, 0.15); border: 1px solid rgb(74, 222, 128); color: rgb(74, 222, 128);">ACTIVO</span>`
+                            : `<span style="font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 50px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgb(239, 68, 68); color: rgb(239, 68, 68);">DESACTIVADO</span>`;
+                        
+                        const actionBtnText = op.status === 'Activo' ? 'Desactivar' : 'Activar';
+                        const actionBtnColor = op.status === 'Activo' ? 'rgb(239, 68, 68)' : 'rgb(74, 222, 128)';
+                        const actionBtnBg = op.status === 'Activo' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(74, 222, 128, 0.1)';
+                        
+                        tr.innerHTML = `
+                            <td style="padding: 12px 8px; font-weight: 600; color: #fff;">${op.name}</td>
+                            <td style="padding: 12px 8px; text-align: center;">${statusBadge}</td>
+                            <td style="padding: 12px 8px; text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                                <button onclick="editOperator(${op.id}, '${op.name}', '${op.status}')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; color: #fff; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;">Editar</button>
+                                <button onclick="toggleOperatorStatus(${op.id})" style="background: ${actionBtnBg}; border: 1px solid ${actionBtnColor}; border-radius: 6px; padding: 5px 10px; color: ${actionBtnColor}; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;">${actionBtnText}</button>
+                            </td>
+                        `;
+                        operatorsTableBody.appendChild(tr);
+                    });
+                }
+            } catch (err) {
+                console.error("Error al cargar lista de operadores:", err);
+            }
+        }
+
+        // Crear Operador
+        saveNewOperatorBtn.addEventListener('click', async () => {
+            const name = newOperatorNameInput.value.trim();
+            if (!name) return;
+            
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                
+                if (response.ok) {
+                    newOperatorNameInput.value = '';
+                    await loadOperatorsList();
+                } else {
+                    const data = await response.json();
+                    alert(data.detail || "Error al crear el operador.");
+                }
+            } catch (err) {
+                console.error("Error de conexión:", err);
+            }
+        });
+
+        // Cambiar Estado a Desactivado/Activo (Eliminación lógica)
+        window.toggleOperatorStatus = async function(id) {
+            try {
+                const response = await fetch(`/api/users/${id}/status`, {
+                    method: 'PATCH'
+                });
+                if (response.ok) {
+                    await loadOperatorsList();
+                } else {
+                    alert("Error al cambiar el estado del operador.");
+                }
+            } catch (err) {
+                console.error("Error de conexión:", err);
+            }
+        };
+
+        // Editar Operador
+        window.editOperator = async function(id, currentName, currentStatus) {
+            const newName = prompt("Editar nombre del operador:", currentName);
+            if (newName === null) return;
+            const trimmedName = newName.trim();
+            if (!trimmedName || trimmedName === currentName) return;
+            
+            try {
+                const response = await fetch(`/api/users/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: trimmedName, status: currentStatus })
+                });
+                if (response.ok) {
+                    await loadOperatorsList();
+                } else {
+                    const data = await response.json();
+                    alert(data.detail || "Error al editar el operador.");
+                }
+            } catch (err) {
+                console.error("Error de conexión:", err);
+            }
+        };
+
+        // Cerrar Sesión (Logout)
+        document.getElementById('logout-operator-btn').addEventListener('click', () => {
+            if (confirm("¿Estás seguro de que deseas cerrar la sesión actual?")) {
+                localStorage.removeItem('operatorName');
+                document.getElementById('operator-name-display').textContent = 'NINGUNO';
+                document.getElementById('current-operator').style.display = 'none';
+                
+                // Mostrar pantalla de activación
+                const overlay = document.getElementById('activation-overlay');
+                overlay.style.opacity = '1';
+                overlay.style.display = 'flex';
+                
+                // Recargar operadores
+                loadOperators();
+            }
+        });
+
+        // Lógica de Tickets Archivados (Listar y Desarchivar)
+        const archivedModalOverlay = document.getElementById('archived-tickets-modal-overlay');
+        const viewArchivedBtn = document.getElementById('view-archived-btn');
+        const closeArchivedModalBtn = document.getElementById('close-archived-modal-btn');
+        const archivedTicketsTableBody = document.getElementById('archived-tickets-table-body');
+
+        // Abrir Modal
+        viewArchivedBtn.addEventListener('click', async () => {
+            archivedModalOverlay.style.display = 'flex';
+            await loadArchivedTickets();
+        });
+
+        // Cerrar Modal
+        closeArchivedModalBtn.addEventListener('click', () => {
+            archivedModalOverlay.style.display = 'none';
+        });
+
+        // Cargar Lista de Tickets Archivados
+        async function loadArchivedTickets() {
+            try {
+                const response = await fetch('/api/tickets/archived');
+                if (response.ok) {
+                    const tickets = await response.json();
+                    archivedTicketsTableBody.innerHTML = '';
+                    
+                    if (tickets.length === 0) {
+                        archivedTicketsTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 20px; color: var(--text-muted);">No hay tickets archivados.</td>
+                            </tr>
+                        `;
+                        return;
+                    }
+                    
+                    tickets.forEach(t => {
+                        const tr = document.createElement('tr');
+                        tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                        tr.style.fontSize = '0.9rem';
+                        
+                        const badgeColor = t.urgency === 'Crítica' ? 'var(--urgency-critica)' : t.urgency === 'Alta' ? 'var(--urgency-alta)' : t.urgency === 'Media' ? 'var(--urgency-media)' : 'var(--urgency-baja)';
+                        const attendedByText = t.attended_by ? t.attended_by : '<span style="color: var(--text-muted); font-style: italic;">—</span>';
+                        
+                        tr.innerHTML = `
+                            <td style="padding: 12px 8px; font-weight: 700; color: hsl(265, 95%, 75%);">${t.idticket}</td>
+                            <td style="padding: 12px 8px; font-weight: 600; color: #fff;">${t.user_requesting}</td>
+                            <td style="padding: 12px 8px; color: #fff;">${t.problem_type}</td>
+                            <td style="padding: 12px 8px; color: var(--text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${t.problem_description}</td>
+                            <td style="padding: 12px 8px; text-align: center;">
+                                <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; border: 1px solid ${badgeColor}; color: ${badgeColor}; background: rgba(0,0,0,0.3);">${t.urgency.toUpperCase()}</span>
+                            </td>
+                            <td style="padding: 12px 8px; font-weight: 600; color: #fff;">${attendedByText}</td>
+                            <td style="padding: 12px 8px; text-align: right;">
+                                <button onclick="restoreTicket(${t.id})" style="background: rgba(74, 222, 128, 0.15); border: 1px solid rgb(74, 222, 128); border-radius: 6px; padding: 5px 10px; color: rgb(74, 222, 128); font-size: 0.75rem; cursor: pointer; transition: all 0.2s;">Desarchivar</button>
+                            </td>
+                        `;
+                        archivedTicketsTableBody.appendChild(tr);
+                    });
+                }
+            } catch (err) {
+                console.error("Error cargando tickets archivados:", err);
+            }
+        }
+
+        // Restaurar Ticket (Cambiar a Resuelto para que aparezca de nuevo)
+        window.restoreTicket = async function(id) {
+            try {
+                const response = await fetch(`/api/tickets/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Resuelto' })
+                });
+                if (response.ok) {
+                    await loadArchivedTickets();
+                } else {
+                    alert("Error al restaurar el ticket.");
+                }
+            } catch (err) {
+                console.error("Error de conexión:", err);
+            }
+        };
+
+        // Alarma Armónica de TI (Campanada de 2 tonos en acorde mayor)
+        function playNotificationChime(urgency) {
+            if (!audioContextInitialized || !window.audioCtx) return;
+            if (window.audioCtx.state === 'suspended') {
+                window.audioCtx.resume();
+            }
+
+            const now = window.audioCtx.currentTime;
+            
+            // Frecuencias base según la gravedad
+            const baseFreq = urgency === 'Crítica' ? 1046.50 : urgency === 'Alta' ? 880 : 783.99; // C6, A5, G5
+            const duration = 0.5;
+
+            // Tono 1
+            const osc1 = window.audioCtx.createOscillator();
+            const gain1 = window.audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(baseFreq, now);
+            gain1.gain.setValueAtTime(0.08, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc1.connect(gain1);
+            gain1.connect(window.audioCtx.destination);
+            osc1.start(now);
+            osc1.stop(now + duration);
+
+            // Tono 2 (Acorde - Tercera o Quinta Mayor) con ligero desfase
+            setTimeout(() => {
+                const osc2 = window.audioCtx.createOscillator();
+                const gain2 = window.audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(baseFreq * 1.25, window.audioCtx.currentTime); // Tercera mayor
+                gain2.gain.setValueAtTime(0.05, window.audioCtx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.6);
+                osc2.connect(gain2);
+                gain2.connect(window.audioCtx.destination);
+                osc2.start();
+                osc2.stop(window.audioCtx.currentTime + 0.6);
+            }, 80);
+        }
+
+        function triggerScreenFlash() {
+            const flashLayer = document.getElementById('ambient-flash');
+            flashLayer.classList.remove('flash');
+            void flashLayer.offsetWidth; // Reflow
+            flashLayer.classList.add('flash');
+            
+            // Limpiar la clase del DOM después de que terminen los 3 parpadeos (0.8s * 3 = 2.4s)
+            setTimeout(() => {
+                flashLayer.classList.remove('flash');
+            }, 2500);
+        }
+
+        function showAdminNotification(ticket) {
+            const notification = document.createElement('div');
+            notification.className = 'admin-toast';
+            notification.innerHTML = `
+                <span style="font-size: 1.4rem;">💻</span>
+                <div>
+                    <h4 style="font-weight:700; font-size:0.92rem; margin-bottom: 2px;">NUEVO TICKET [${ticket.urgency.toUpperCase()}]</h4>
+                    <p style="font-size: 0.8rem; opacity:0.9;">${ticket.user_requesting}: ${ticket.problem_type}</p>
+                </div>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('fade-out');
+                notification.addEventListener('animationend', () => { notification.remove(); });
+            }, 6000);
+        }
+
+        async function loadInitialTickets() {
+            try {
+                const response = await fetch('/api/tickets');
+                if (response.ok) {
+                    ticketsData = await response.json();
+                    renderAllTickets();
+                }
+            } catch (err) {
+                console.error("Error cargando tickets:", err);
+            }
+        }
+
+        function renderAllTickets() {
+            const listPendiente = document.getElementById('list-pendiente');
+            const listProceso = document.getElementById('list-proceso');
+            const listResuelto = document.getElementById('list-resuelto');
+
+            listPendiente.innerHTML = '';
+            listProceso.innerHTML = '';
+            listResuelto.innerHTML = '';
+
+            let countPendiente = 0;
+            let countProceso = 0;
+            let countResuelto = 0;
+
+            ticketsData.forEach(ticket => {
+                const card = createTicketCardDOM(ticket);
+                if (ticket.status === 'Pendiente') {
+                    listPendiente.appendChild(card);
+                    countPendiente++;
+                } else if (ticket.status === 'En Proceso') {
+                    listProceso.appendChild(card);
+                    countProceso++;
+                } else if (ticket.status === 'Resuelto') {
+                    listResuelto.appendChild(card);
+                    countResuelto++;
+                }
+            });
+
+            document.getElementById('count-pendiente').innerText = countPendiente;
+            document.getElementById('count-proceso').innerText = countProceso;
+            document.getElementById('count-resuelto').innerText = countResuelto;
+
+            document.getElementById('stat-pendiente').innerText = countPendiente;
+            document.getElementById('stat-proceso').innerText = countProceso;
+            document.getElementById('stat-resuelto').innerText = countResuelto;
+        }
+
+        function createTicketCardDOM(ticket) {
+            const card = document.createElement('div');
+            card.className = 'ticket-card';
+            card.id = `ticket-card-${ticket.id}`;
+            card.setAttribute('data-urgency', ticket.urgency);
+
+            // Icono SVG para el usuario solicitante
+            const userIcon = `
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            `;
+
+            let actionBtnHTML = '';
+            if (ticket.status === 'Pendiente') {
+                actionBtnHTML = `
+                    <button class="action-btn" onclick="updateStatus(${ticket.id}, 'En Proceso')">
+                        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        Atender
+                    </button>
+                `;
+            } else if (ticket.status === 'En Proceso') {
+                actionBtnHTML = `
+                    <button class="action-btn" onclick="updateStatus(${ticket.id}, 'Resuelto')">
+                        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Resolver
+                    </button>
+                `;
+            } else {
+                actionBtnHTML = `
+                    <span class="completed-indicator">
+                        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Cerrado
+                    </span>
+                `;
+            }
+
+            let attendedByHTML = '';
+            if (ticket.attended_by && (ticket.status === 'En Proceso' || ticket.status === 'Resuelto')) {
+                attendedByHTML = `
+                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 4px;">
+                        <span>🔧 Atendido por: <strong>${ticket.attended_by}</strong></span>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="ticket-card-header">
+                    <div>
+                        <span class="ticket-id">${ticket.idticket}</span>
+                        <div class="ticket-type">${ticket.problem_type}</div>
+                    </div>
+                    <span class="priority-badge ${ticket.urgency.toLowerCase()}">${ticket.urgency}</span>
+                </div>
+                <div class="ticket-user">
+                    ${userIcon}
+                    <span>Solicita: <strong>${ticket.user_requesting}</strong></span>
+                </div>
+                <div class="ticket-desc">${ticket.problem_description}</div>
+                ${attendedByHTML}
+                <div class="ticket-footer">
+                    <span class="ticket-time">
+                        <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2" fill="none">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        ${ticket.created_at.split(' ')[1]}
+                    </span>
+                    ${actionBtnHTML}
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function updateStatus(ticketId, newStatus) {
+            const operator = localStorage.getItem('operatorName') || '';
+            try {
+                const response = await fetch(`/api/tickets/${ticketId}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus, operator: operator })
+                });
+            } catch (err) {
+                console.error("Error actualizando estado:", err);
+            }
+        }
+
+        // Petición asíncrona para archivar todos los resueltos
+        async function archiveAllResolved() {
+            const btn = document.querySelector('.archive-bulk-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '📂 Archivando...';
+
+            try {
+                const response = await fetch('/api/tickets/archive-resolved', {
+                    method: 'POST'
+                });
+                if (!response.ok) {
+                    console.error("Error al archivar resueltos");
+                }
+            } catch (err) {
+                console.error("Error de red al archivar:", err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function connectWS() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            const ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                document.getElementById('connection-status').innerHTML = '<span class="status-dot green"></span> CONECTADO';
+            };
+
+            ws.onclose = () => {
+                document.getElementById('connection-status').innerHTML = '<span class="status-dot red animate-pulse"></span> DESCONECTADO (REINTENTANDO)';
+                setTimeout(connectWS, 3000);
+            };
+
+            ws.onerror = (err) => {
+                ws.close();
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                handleIncomingMessage(message);
+            };
+        }
+
+        function handleIncomingMessage(msg) {
+            if (msg.type === 'new_ticket') {
+                const ticket = msg.ticket;
+                ticketsData.unshift(ticket);
+                
+                playNotificationChime(ticket.urgency);
+                triggerScreenFlash();
+                showAdminNotification(ticket);
+                renderAllTickets();
+                
+            } else if (msg.type === 'status_update') {
+                const updatedTicket = msg.ticket;
+                const index = ticketsData.findIndex(t => t.id === updatedTicket.id);
+                if (index !== -1) {
+                    if (updatedTicket.status === 'Archivado') {
+                        // Si se archivó individualmente, quitarlo
+                        ticketsData.splice(index, 1);
+                    } else {
+                        ticketsData[index] = updatedTicket;
+                    }
+                } else if (updatedTicket.status !== 'Archivado') {
+                    ticketsData.push(updatedTicket);
+                }
+
+                // Tono discreto de actualización
+                if (audioContextInitialized && window.audioCtx) {
+                    const osc = window.audioCtx.createOscillator();
+                    const gain = window.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, window.audioCtx.currentTime); // C5
+                    gain.gain.setValueAtTime(0.02, window.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.15);
+                    osc.connect(gain);
+                    gain.connect(window.audioCtx.destination);
+                    osc.start();
+                    osc.stop(window.audioCtx.currentTime + 0.15);
+                }
+
+                renderAllTickets();
+                
+            } else if (msg.type === 'bulk_archive') {
+                // Sincronizar todos los operadores quitando los resueltos de la vista
+                ticketsData = ticketsData.filter(t => t.status !== 'Resuelto' && t.status !== 'Archivado');
+                
+                // Pequeño beep de confirmación de archivado
+                if (audioContextInitialized && window.audioCtx) {
+                    const osc = window.audioCtx.createOscillator();
+                    const gain = window.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(329.63, window.audioCtx.currentTime); // E4
+                    gain.gain.setValueAtTime(0.03, window.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, window.audioCtx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(window.audioCtx.destination);
+                    osc.start();
+                    osc.stop(window.audioCtx.currentTime + 0.25);
+                }
+                
+                renderAllTickets();
+            }
+        }
+    </script>
+</body>
+</html>
